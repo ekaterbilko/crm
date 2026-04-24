@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Entity Formation & Compliance CRM</title>
+<style>
+  :root{
+    --bg:#0b1020;--panel:#121934;--panel2:#182046;--border:#24305e;
+    --text:#e6ecff;--muted:#8a97c7;--accent:#5b8cff;--accent2:#22d3ee;
+    --good:#22c55e;--warn:#f59e0b;--bad:#ef4444;--chip:#1d2752;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;font-size:13px}
+  a{color:var(--accent)}
+  .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+  .side{background:var(--panel);border-right:1px solid var(--border);padding:16px;position:sticky;top:0;height:100vh;overflow:auto}
+  .brand{font-weight:700;font-size:15px;margin-bottom:14px;letter-spacing:.3px}
+  .brand span{color:var(--accent2)}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav button{background:none;border:0;color:var(--muted);text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:13px}
+  .nav button.active,.nav button:hover{background:var(--panel2);color:var(--text)}
+  .main{padding:20px 24px;overflow:auto}
+  h1{font-size:20px;margin:0 0 4px}
+  h2{font-size:15px;margin:18px 0 8px;color:var(--text)}
+  h3{font-size:13px;margin:10px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .sub{color:var(--muted);margin-bottom:14px}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g6{grid-template-columns:repeat(6,1fr)}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
+  .card h3{margin-top:0}
+  label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+  input,select,textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:13px;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent)}
+  .field{margin-bottom:8px}
+  .row{display:flex;gap:8px;align-items:center}
+  .chip{background:var(--chip);padding:3px 8px;border-radius:999px;font-size:11px;color:var(--muted);display:inline-block}
+  .chip.good{background:rgba(34,197,94,.15);color:#86efac}
+  .chip.warn{background:rgba(245,158,11,.15);color:#fcd34d}
+  .chip.bad{background:rgba(239,68,68,.15);color:#fca5a5}
+  .kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px}
+  .kpi .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .kpi .val{font-size:18px;font-weight:700;margin-top:4px}
+  .kpi .delta{font-size:11px;color:var(--muted);margin-top:3px}
+  .btn{background:var(--accent);color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500}
+  .btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+  .btn.danger{background:var(--bad);color:#fff}
+  .btn.sm{padding:4px 10px;font-size:12px}
+  .btn:hover{opacity:.9}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  tr:last-child td{border-bottom:0}
+  tr.clickable{cursor:pointer}
+  tr.clickable:hover td{background:var(--panel2)}
+  .view{display:none}
+  .view.active{display:block}
+  .bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
+  .bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .tabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .tabs button{background:none;border:0;color:var(--muted);padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:2px solid transparent}
+  .tabs button.active{color:var(--text);border-bottom-color:var(--accent)}
+  .mono{font-family:ui-monospace,Menlo,monospace}
+  .good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+  .toolbar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}
+  .toolbar.left{justify-content:flex-start}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:var(--panel2);border:1px solid var(--border)}
+  hr{border:0;border-top:1px solid var(--border);margin:16px 0}
+  .modal-bg{position:fixed;inset:0;background:rgba(5,8,20,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal-bg.active{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;max-width:780px;width:100%;max-height:90vh;overflow:auto}
+  .modal h2{margin-top:0}
+  .modal .close{float:right;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer}
+  .doc-preview{background:#fff;color:#111;padding:28px;border-radius:6px;font-family:Georgia,serif;font-size:12px;line-height:1.5;max-height:60vh;overflow:auto;white-space:pre-wrap}
+  .doc-preview h1,.doc-preview h2,.doc-preview h3{color:#111;font-family:Georgia,serif}
+  .doc-preview h1{font-size:18px;text-align:center;margin:0 0 10px}
+  .doc-preview h2{font-size:14px;margin:14px 0 6px}
+  .doc-preview .sig{margin-top:30px;border-top:1px solid #000;width:260px;padding-top:3px;font-size:11px}
+  .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .status-dot.good{background:var(--good)}
+  .status-dot.warn{background:var(--warn)}
+  .status-dot.bad{background:var(--bad)}
+  .status-dot.muted{background:var(--muted)}
+  .empty{color:var(--muted);text-align:center;padding:30px;font-style:italic}
+  details{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin-bottom:8px}
+  details summary{cursor:pointer;font-weight:500;outline:none}
+  details[open] summary{margin-bottom:8px}
+  .checklist{list-style:none;padding:0;margin:0}
+  .checklist li{padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+  .checklist li:last-child{border-bottom:0}
+  .checklist input[type=checkbox]{width:auto}
+  .inline-edit{display:flex;gap:6px;align-items:center}
+  .muted{color:var(--muted)}
+  .tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;background:var(--chip);color:var(--muted);margin-right:4px}
+  @media print{
+    .side,.toolbar,.nav,.tabs{display:none!important}
+    .app{grid-template-columns:1fr}
+    body{background:#fff;color:#000}
+    .card,.kpi{background:#fff;border:1px solid #ccc;color:#000}
+    input,select,textarea{border:1px solid #ccc;background:#fff;color:#000}
+    h1,h2,h3{color:#000}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">Entity<span>CRM</span></div>
+    <div class="nav" id="nav">
+      <button data-view="dashboard" class="active">Dashboard</button>
+      <button data-view="entities">Entities</button>
+      <button data-view="filings">Filing Calendar</button>
+      <button data-view="boi">Beneficial Owners</button>
+      <button data-view="templates">Templates</button>
+      <button data-view="settings">Settings</button>
+    </div>
+    <hr>
+    <button class="btn" style="width:100%" onclick="openNewEntity()">+ New Entity</button>
+    <div style="margin-top:12px;font-size:11px;color:var(--muted)">Data stored locally in this browser.</div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<div class="modal-bg" id="modal"><div class="modal" id="modalBody"></div></div>
+
+<script>
+/* ============================================================
+   DATA LAYER
+   ============================================================ */
+const STORAGE_KEY='entity_crm_v1';
+const US_STATES=[
+  ['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],['CA','California'],
+  ['CO','Colorado'],['CT','Connecticut'],['DE','Delaware'],['FL','Florida'],['GA','Georgia'],
+  ['HI','Hawaii'],['ID','Idaho'],['IL','Illinois'],['IN','Indiana'],['IA','Iowa'],
+  ['KS','Kansas'],['KY','Kentucky'],['LA','Louisiana'],['ME','Maine'],['MD','Maryland'],
+  ['MA','Massachusetts'],['MI','Michigan'],['MN','Minnesota'],['MS','Mississippi'],['MO','Missouri'],
+  ['MT','Montana'],['NE','Nebraska'],['NV','Nevada'],['NH','New Hampshire'],['NJ','New Jersey'],
+  ['NM','New Mexico'],['NY','New York'],['NC','North Carolina'],['ND','North Dakota'],['OH','Ohio'],
+  ['OK','Oklahoma'],['OR','Oregon'],['PA','Pennsylvania'],['RI','Rhode Island'],['SC','South Carolina'],
+  ['SD','South Dakota'],['TN','Tennessee'],['TX','Texas'],['UT','Utah'],['VT','Vermont'],
+  ['VA','Virginia'],['WA','Washington'],['WV','West Virginia'],['WI','Wisconsin'],['WY','Wyoming'],
+  ['DC','District of Columbia']
+];
+// State filing fee & annual report cadence (simplified reference data)
+const STATE_META={
+  DE:{filingFee:110,annual:'Annual Franchise Tax',dueMonth:6,dueDay:1,formingDoc:'Certificate of Formation'},
+  WY:{filingFee:100,annual:'Annual Report',dueMonth:null,dueDay:null,formingDoc:'Articles of Organization',note:'Due first day of anniversary month'},
+  NV:{filingFee:425,annual:'Annual List + Business License',dueMonth:null,dueDay:null,formingDoc:'Articles of Organization',note:'Due last day of anniversary month'},
+  CA:{filingFee:70,annual:'Statement of Information + $800 Franchise Tax',dueMonth:null,dueDay:15,formingDoc:'Articles of Organization'},
+  NY:{filingFee:200,annual:'Biennial Statement',dueMonth:null,dueDay:null,formingDoc:'Articles of Organization'},
+  TX:{filingFee:300,annual:'Franchise Tax + PIR',dueMonth:5,dueDay:15,formingDoc:'Certificate of Formation'},
+  FL:{filingFee:125,annual:'Annual Report',dueMonth:5,dueDay:1,formingDoc:'Articles of Organization'},
+};
+const DOC_TYPES=[
+  {key:'articles',label:'Articles of Organization',generate:true},
+  {key:'certFormation',label:'Certificate of Formation',generate:true},
+  {key:'operatingAgreement',label:'Operating Agreement',generate:true},
+  {key:'einConfirm',label:'EIN Confirmation (CP 575 / 147C)',generate:false,upload:true},
+  {key:'raConfirm',label:'Registered Agent Confirmation',generate:false,upload:true},
+  {key:'memberLedger',label:'Member Ledger',generate:true},
+  {key:'ownershipCert',label:'Ownership Certificate',generate:true,perMember:true},
+  {key:'w9',label:'W-9 / W-8BEN / W-8BEN-E',generate:false,perMember:true,upload:true},
+  {key:'kyc',label:'KYC / AML Package',generate:true,perMember:true},
+  {key:'boi',label:'Beneficial Ownership (BOI) Report',generate:true},
+  {key:'resolution',label:'Corporate Resolution / Member Consent',generate:true,multiple:true},
+];
+const KYC_FIELDS=['fullLegalName','dob','ssnItin','address','city','stateRegion','postalCode','country','idType','idNumber','idExpiry','idIssuer','phone','email','occupation','sourceOfFunds'];
+
+function load(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){console.warn(e)}
+  return {entities:[],settings:{orgName:'Your Firm',preparerName:'',preparerEmail:''}};
+}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(DB))}
+let DB=load();
+let state={view:'dashboard',entityId:null,tab:'overview'};
+
+function uid(){return Math.random().toString(36).slice(2,10)}
+function fmt(d){if(!d)return '—';const x=new Date(d);return isNaN(x)?d:x.toLocaleDateString()}
+function daysUntil(d){if(!d)return null;const ms=new Date(d)-new Date();return Math.ceil(ms/86400000)}
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function byId(arr,id){return arr.find(x=>x.id===id)}
+function pct(n){return (n==null||isNaN(n))?'—':(Number(n).toFixed(2).replace(/\.?0+$/,'')+'%')}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+document.getElementById('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-view]');if(!b)return;
+  go(b.dataset.view);
+});
+function go(view,opts={}){
+  state.view=view;
+  if(opts.entityId!==undefined) state.entityId=opts.entityId;
+  if(opts.tab) state.tab=opts.tab;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  render();
+}
+
+/* ============================================================
+   ENTITY CRUD
+   ============================================================ */
+function newEntity(data){
+  const e={
+    id:uid(),
+    name:data.name||'New Entity',
+    dba:data.dba||'',
+    type:data.type||'LLC',
+    state:data.state||'DE',
+    formedOn:data.formedOn||'',
+    purpose:data.purpose||'',
+    principalAddress:data.principalAddress||'',
+    mailingAddress:data.mailingAddress||'',
+    ein:'',
+    einAppliedOn:'',
+    einAssignedOn:'',
+    fiscalYearEnd:'12/31',
+    taxClassification:'Partnership',
+    registeredAgent:{name:'',address:'',phone:'',email:'',confirmedOn:''},
+    members:[],
+    beneficialOwners:[],
+    documents:[],
+    filings:[],
+    resolutions:[],
+    checklist:defaultChecklist(),
+    status:'Draft',
+    createdAt:new Date().toISOString(),
+  };
+  // seed filings based on state
+  seedFilings(e);
+  DB.entities.push(e);
+  save();
+  return e;
+}
+function defaultChecklist(){
+  return [
+    {id:uid(),label:'Name availability check',done:false},
+    {id:uid(),label:'Registered agent engaged',done:false},
+    {id:uid(),label:'Articles/Certificate filed with state',done:false},
+    {id:uid(),label:'EIN obtained from IRS',done:false},
+    {id:uid(),label:'Operating Agreement signed by all members',done:false},
+    {id:uid(),label:'Member KYC collected',done:false},
+    {id:uid(),label:'W-9 / W-8 collected from each member',done:false},
+    {id:uid(),label:'Accreditation verified (if applicable)',done:false},
+    {id:uid(),label:'FinCEN BOI report filed',done:false},
+    {id:uid(),label:'Bank account opened',done:false},
+  ];
+}
+function seedFilings(e){
+  const meta=STATE_META[e.state];
+  const now=new Date();
+  // BOI report within 30 days of formation for new entities (2024+)
+  e.filings.push({id:uid(),name:'FinCEN BOI Initial Report',dueDate:'',status:'Pending',recurring:false,note:'Due within 90 days of formation (30 days after 2024)'});
+  if(meta){
+    e.filings.push({id:uid(),name:meta.annual,dueDate:'',status:'Pending',recurring:true,note:meta.note||'Annual requirement'});
+  } else {
+    e.filings.push({id:uid(),name:'State Annual Report',dueDate:'',status:'Pending',recurring:true,note:''});
+  }
+  e.filings.push({id:uid(),name:'Federal Tax Return (Form 1065 / 1120)',dueDate:'',status:'Pending',recurring:true,note:'Due March 15 (1065) or April 15 (1120)'});
+}
+function deleteEntity(id){
+  if(!confirm('Delete this entity and all associated data? This cannot be undone.'))return;
+  DB.entities=DB.entities.filter(e=>e.id!==id);
+  save();go('entities');
+}
+
+/* ============================================================
+   RENDER ROUTER
+   ============================================================ */
+function render(){
+  const m=document.getElementById('main');
+  if(state.view==='dashboard') m.innerHTML=viewDashboard();
+  else if(state.view==='entities') m.innerHTML=viewEntities();
+  else if(state.view==='entity') m.innerHTML=viewEntity();
+  else if(state.view==='filings') m.innerHTML=viewFilings();
+  else if(state.view==='boi') m.innerHTML=viewBOI();
+  else if(state.view==='templates') m.innerHTML=viewTemplates();
+  else if(state.view==='settings') m.innerHTML=viewSettings();
+  else m.innerHTML='<div class="empty">Not found</div>';
+  bindCommon();
+}
+function bindCommon(){
+  document.querySelectorAll('[data-bind]').forEach(el=>{
+    el.addEventListener('input',onBind);
+    el.addEventListener('change',onBind);
+  });
+}
+function onBind(e){
+  const path=e.target.dataset.bind;
+  const parts=path.split('.');
+  let obj=DB;
+  for(let i=0;i<parts.length-1;i++){
+    if(parts[i].includes('[')){
+      const [k,idx]=parts[i].split(/[\[\]]/).filter(Boolean);
+      obj=obj[k][idx];
+    } else obj=obj[parts[i]];
+  }
+  const last=parts[parts.length-1];
+  let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
+  if(e.target.type==='number') v=v===''?'':Number(v);
+  obj[last]=v;
+  save();
+}
+
+/* ============================================================
+   VIEW: DASHBOARD
+   ============================================================ */
+function viewDashboard(){
+  const ents=DB.entities;
+  const totalMembers=ents.reduce((s,e)=>s+e.members.length,0);
+  const upcoming=[];
+  ents.forEach(e=>e.filings.forEach(f=>{
+    if(f.dueDate&&f.status!=='Filed'){
+      const d=daysUntil(f.dueDate);
+      if(d!==null&&d<=90) upcoming.push({entity:e,filing:f,days:d});
+    }
+  }));
+  upcoming.sort((a,b)=>a.days-b.days);
+  const incomplete=ents.filter(e=>e.checklist.some(c=>!c.done)).length;
+  const kycGaps=ents.reduce((s,e)=>s+e.members.filter(m=>!m.kycComplete).length,0);
+  return `
+    <h1>Dashboard</h1>
+    <div class="sub">${esc(DB.settings.orgName)} · Entity formation & compliance overview</div>
+    <div class="grid g4">
+      <div class="kpi"><div class="lbl">Entities</div><div class="val">${ents.length}</div><div class="delta">${ents.filter(e=>e.status==='Active').length} active</div></div>
+      <div class="kpi"><div class="lbl">Members tracked</div><div class="val">${totalMembers}</div><div class="delta">${kycGaps} missing KYC</div></div>
+      <div class="kpi"><div class="lbl">Open checklists</div><div class="val">${incomplete}</div><div class="delta">entities with pending tasks</div></div>
+      <div class="kpi"><div class="lbl">Filings in 90d</div><div class="val ${upcoming.some(u=>u.days<0)?'bad':upcoming.some(u=>u.days<14)?'warn':''}">${upcoming.length}</div><div class="delta">${upcoming.filter(u=>u.days<0).length} overdue</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card">
+        <h3>Upcoming filings</h3>
+        ${upcoming.length?`<table><thead><tr><th>Entity</th><th>Filing</th><th>Due</th><th>Status</th></tr></thead><tbody>
+          ${upcoming.slice(0,12).map(u=>`<tr class="clickable" onclick="go('entity',{entityId:'${u.entity.id}',tab:'filings'})">
+            <td>${esc(u.entity.name)}</td><td>${esc(u.filing.name)}</td>
+            <td>${fmt(u.filing.dueDate)} <span class="chip ${u.days<0?'bad':u.days<14?'warn':'good'}">${u.days<0?u.days+'d overdue':u.days+'d'}</span></td>
+            <td>${esc(u.filing.status)}</td></tr>`).join('')}
+        </tbody></table>`:'<div class="empty">No filings scheduled yet.</div>'}
+      </div>
+      <div class="card">
+        <h3>Recent entities</h3>
+        ${ents.length?`<table><thead><tr><th>Name</th><th>State</th><th>Type</th><th>Status</th></tr></thead><tbody>
+          ${ents.slice(-8).reverse().map(e=>`<tr class="clickable" onclick="go('entity',{entityId:'${e.id}'})">
+            <td>${esc(e.name)}</td><td>${esc(e.state)}</td><td>${esc(e.type)}</td>
+            <td><span class="status-dot ${e.status==='Active'?'good':e.status==='Draft'?'warn':'muted'}"></span>${esc(e.status)}</td>
+          </tr>`).join('')}
+        </tbody></table>`:`<div class="empty">No entities yet. <a href="#" onclick="openNewEntity();return false">Create your first entity</a></div>`}
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   VIEW: ENTITY DETAIL
+   ============================================================ */
+function viewEntity(){
+  const e=byId(DB.entities,state.entityId);
+  if(!e) return '<div class="empty">Entity not found. <a href="#" onclick="go(\'entities\');return false">Back to list</a></div>';
+  const tabs=[
+    ['overview','Overview'],['members','Members & Ownership'],['kyc','KYC / Tax Forms'],
+    ['boi','Beneficial Owners'],['documents','Documents'],['filings','Filings'],
+    ['resolutions','Resolutions'],['checklist','Checklist']
+  ];
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
+      <div>
+        <h1>${esc(e.name)}</h1>
+        <div class="sub">
+          <span class="pill">${esc(e.type)}</span>
+          <span class="pill">${esc(e.state)}</span>
+          <span class="pill">${esc(e.status)}</span>
+          ${e.ein?`<span class="pill mono">EIN ${esc(e.ein)}</span>`:''}
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="btn secondary" onclick="go('entities')">← All entities</button>
+      </div>
+    </div>
+    <div class="tabs">
+      ${tabs.map(([k,l])=>`<button class="${state.tab===k?'active':''}" onclick="state.tab='${k}';render()">${l}</button>`).join('')}
+    </div>
+    ${tabEntity(e,state.tab)}
+  `;
+}
+function tabEntity(e,tab){
+  if(tab==='overview') return tabOverview(e);
+  if(tab==='members') return tabMembers(e);
+  if(tab==='kyc') return tabKYC(e);
+  if(tab==='boi') return tabBOI(e);
+  if(tab==='documents') return tabDocuments(e);
+  if(tab==='filings') return tabFilings(e);
+  if(tab==='resolutions') return tabResolutions(e);
+  if(tab==='checklist') return tabChecklist(e);
+  return '';
+}
+
+function tabOverview(e){
+  const idx=DB.entities.indexOf(e);
+  const b=k=>`data-bind="entities[${idx}].${k}"`;
+  return `
+    <div class="grid g2">
+      <div class="card">
+        <h3>Identity</h3>
+        <div class="field"><label>Legal name</label><input ${b('name')} value="${esc(e.name)}"></div>
+        <div class="field"><label>DBA / trade name</label><input ${b('dba')} value="${esc(e.dba)}"></div>
+        <div class="grid g2">
+          <div class="field"><label>Entity type</label>
+            <select ${b('type')}>
+              ${['LLC','LP','LLP','C-Corp','S-Corp','Series LLC','Holding Co'].map(t=>`<option ${e.type===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>Tax classification</label>
+            <select ${b('taxClassification')}>
+              ${['Disregarded','Partnership','S-Corp','C-Corp'].map(t=>`<option ${e.taxClassification===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="field"><label>State of formation</label>
+            <select ${b('state')}>${US_STATES.map(s=>`<option value="${s[0]}" ${e.state===s[0]?'selected':''}>${s[0]} — ${s[1]}</option>`).join('')}</select>
+          </div>
+          <div class="field"><label>Status</label>
+            <select ${b('status')}>${['Draft','In Formation','Active','Dissolved'].map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="field"><label>Formation date</label><input type="date" ${b('formedOn')} value="${esc(e.formedOn)}"></div>
+          <div class="field"><label>Fiscal year end</label><input ${b('fiscalYearEnd')} value="${esc(e.fiscalYearEnd)}"></div>
+        </div>
+        <div class="field"><label>Purpose</label><textarea ${b('purpose')} rows="2">${esc(e.purpose)}</textarea></div>
+      </div>
+      <div class="card">
+        <h3>Addresses & EIN</h3>
+        <div class="field"><label>Principal office address</label><textarea ${b('principalAddress')} rows="2">${esc(e.principalAddress)}</textarea></div>
+        <div class="field"><label>Mailing address</label><textarea ${b('mailingAddress')} rows="2">${esc(e.mailingAddress)}</textarea></div>
+        <hr>
+        <div class="grid g2">
+          <div class="field"><label>EIN</label><input ${b('ein')} value="${esc(e.ein)}" placeholder="XX-XXXXXXX" class="mono"></div>
+          <div class="field"><label>EIN assigned on</label><input type="date" ${b('einAssignedOn')} value="${esc(e.einAssignedOn)}"></div>
+        </div>
+        <div class="field"><label>EIN applied on</label><input type="date" ${b('einAppliedOn')} value="${esc(e.einAppliedOn)}"></div>
+      </div>
+      <div class="card">
+        <h3>Registered Agent</h3>
+        <div class="field"><label>Agent name</label><input ${b('registeredAgent.name')} value="${esc(e.registeredAgent.name)}"></div>
+        <div class="field"><label>Agent address</label><textarea ${b('registeredAgent.address')} rows="2">${esc(e.registeredAgent.address)}</textarea></div>
+        <div class="grid g2">
+          <div class="field"><label>Phone</label><input ${b('registeredAgent.phone')} value="${esc(e.registeredAgent.phone)}"></div>
+          <div class="field"><label>Email</label><input ${b('registeredAgent.email')} value="${esc(e.registeredAgent.email)}"></div>
+        </div>
+        <div class="field"><label>Confirmed on</label><input type="date" ${b('registeredAgent.confirmedOn')} value="${esc(e.registeredAgent.confirmedOn)}"></div>
+      </div>
+      <div class="card">
+        <h3>State requirements <span class="chip">${esc(e.state)}</span></h3>
+        ${renderStateMeta(e)}
+      </div>
+    </div>
+  `;
+}
+function renderStateMeta(e){
+  const m=STATE_META[e.state];
+  if(!m) return `<div class="muted">No quick reference configured for ${esc(e.state)}. Check the secretary of state website for filing fee and annual report requirements.</div>`;
+  return `
+    <table>
+      <tr><td>Formation document</td><td>${m.formingDoc}</td></tr>
+      <tr><td>State filing fee</td><td>$${m.filingFee}</td></tr>
+      <tr><td>Annual requirement</td><td>${m.annual}</td></tr>
+      ${m.note?`<tr><td>Note</td><td>${m.note}</td></tr>`:''}
+    </table>
+  `;
+}
+
+/* ============================================================
+   TAB: MEMBERS & OWNERSHIP
+   ============================================================ */
+function tabMembers(e){
+  const total=e.members.reduce((s,m)=>s+Number(m.ownership||0),0);
+  const idx=DB.entities.indexOf(e);
+  return `
+    <div class="toolbar"><button class="btn" onclick="addMember('${e.id}')">+ Add Member</button></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h3 style="margin:0">Member roster</h3>
+        <div><span class="chip ${Math.abs(total-100)<0.01?'good':'warn'}">Total ownership: ${pct(total)}</span></div>
+      </div>
+      ${e.members.length?`<table>
+        <thead><tr><th>Name</th><th>Type</th><th>Role</th><th>Ownership %</th><th>Capital contribution</th><th>Admitted</th><th>KYC</th><th></th></tr></thead>
+        <tbody>
+        ${e.members.map((m,mi)=>{
+          const b=k=>`data-bind="entities[${idx}].members[${mi}].${k}"`;
+          return `<tr>
+            <td><input ${b('name')} value="${esc(m.name)}"></td>
+            <td><select ${b('memberType')}>
+              ${['Individual','Entity','Trust'].map(t=>`<option ${m.memberType===t?'selected':''}>${t}</option>`).join('')}
+            </select></td>
+            <td><input ${b('role')} value="${esc(m.role||'')}" placeholder="Manager, Member…"></td>
+            <td style="width:100px"><input type="number" step="0.01" ${b('ownership')} value="${esc(m.ownership)}"></td>
+            <td style="width:130px"><input type="number" step="0.01" ${b('capitalContribution')} value="${esc(m.capitalContribution||'')}" placeholder="$"></td>
+            <td style="width:130px"><input type="date" ${b('admittedOn')} value="${esc(m.admittedOn||'')}"></td>
+            <td><span class="chip ${m.kycComplete?'good':'warn'}">${m.kycComplete?'✓':'pending'}</span></td>
+            <td><button class="btn sm secondary" onclick="removeMember('${e.id}','${m.id}')">Remove</button></td>
+          </tr>`;
+        }).join('')}
+        </tbody></table>`:'<div class="empty">No members yet.</div>'}
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Ownership chart</h3>
+      ${e.members.length?e.members.map(m=>{
+        const p=Math.min(100,Math.max(0,Number(m.ownership||0)));
+        return `<div style="margin-bottom:6px">
+          <div class="row" style="justify-content:space-between"><span>${esc(m.name||'(unnamed)')}</span><span class="mono">${pct(m.ownership)}</span></div>
+          <div class="bar"><div style="width:${p}%"></div></div>
+        </div>`;
+      }).join(''):'<div class="empty muted">Add members to see ownership breakdown.</div>'}
+    </div>
+  `;
+}
+function addMember(eid){
+  const e=byId(DB.entities,eid);
+  e.members.push({
+    id:uid(),name:'New Member',memberType:'Individual',role:'Member',
+    ownership:0,capitalContribution:0,admittedOn:new Date().toISOString().slice(0,10),
+    email:'',phone:'',address:'',
+    kyc:{},kycComplete:false,
+    taxForm:'',taxFormOnFile:false,taxFormCollectedOn:'',
+    accredited:null,accreditationBasis:'',accreditationVerifiedOn:'',
+  });
+  save();render();
+}
+function removeMember(eid,mid){
+  if(!confirm('Remove this member?'))return;
+  const e=byId(DB.entities,eid);
+  e.members=e.members.filter(m=>m.id!==mid);
+  save();render();
+}
+
+/* ============================================================
+   TAB: KYC / TAX FORMS / ACCREDITATION
+   ============================================================ */
+function tabKYC(e){
+  const idx=DB.entities.indexOf(e);
+  if(!e.members.length) return '<div class="empty">Add members on the Members tab first.</div>';
+  return e.members.map((m,mi)=>{
+    const b=k=>`data-bind="entities[${idx}].members[${mi}].${k}"`;
+    const kyc=m.kyc||{};
+    const bk=k=>`data-bind="entities[${idx}].members[${mi}].kyc.${k}"`;
+    return `<details ${mi===0?'open':''}>
+      <summary>${esc(m.name||'(unnamed)')} · ${esc(m.memberType)} · ${pct(m.ownership)}
+        ${m.kycComplete?'<span class="chip good" style="margin-left:8px">KYC ✓</span>':'<span class="chip warn" style="margin-left:8px">KYC pending</span>'}
+        ${m.taxFormOnFile?'<span class="chip good">'+esc(m.taxForm)+' ✓</span>':'<span class="chip warn">tax form pending</span>'}
+      </summary>
+      <div class="grid g3" style="margin-top:10px">
+        <div class="card">
+          <h3>Identity (KYC)</h3>
+          <div class="field"><label>Full legal name</label><input ${bk('fullLegalName')} value="${esc(kyc.fullLegalName||m.name)}"></div>
+          <div class="grid g2">
+            <div class="field"><label>Date of birth</label><input type="date" ${bk('dob')} value="${esc(kyc.dob||'')}"></div>
+            <div class="field"><label>SSN / ITIN / TIN</label><input ${bk('ssnItin')} value="${esc(kyc.ssnItin||'')}" class="mono"></div>
+          </div>
+          <div class="field"><label>Residence address</label><textarea ${bk('address')} rows="2">${esc(kyc.address||'')}</textarea></div>
+          <div class="grid g3">
+            <div class="field"><label>City</label><input ${bk('city')} value="${esc(kyc.city||'')}"></div>
+            <div class="field"><label>State / Region</label><input ${bk('stateRegion')} value="${esc(kyc.stateRegion||'')}"></div>
+            <div class="field"><label>Postal</label><input ${bk('postalCode')} value="${esc(kyc.postalCode||'')}"></div>
+          </div>
+          <div class="field"><label>Country</label><input ${bk('country')} value="${esc(kyc.country||'United States')}"></div>
+          <div class="grid g2">
+            <div class="field"><label>Phone</label><input ${bk('phone')} value="${esc(kyc.phone||'')}"></div>
+            <div class="field"><label>Email</label><input ${bk('email')} value="${esc(kyc.email||'')}"></div>
+          </div>
+          <div class="grid g2">
+            <div class="field"><label>Occupation</label><input ${bk('occupation')} value="${esc(kyc.occupation||'')}"></div>
+            <div class="field"><label>Source of funds</label><input ${bk('sourceOfFunds')} value="${esc(kyc.sourceOfFunds||'')}"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Government ID</h3>
+          <div class="field"><label>ID type</label>
+            <select ${bk('idType')}>${['Driver License','Passport','State ID','Other'].map(t=>`<option ${kyc.idType===t?'selected':''}>${t}</option>`).join('')}</select>
+          </div>
+          <div class="field"><label>ID number</label><input ${bk('idNumber')} value="${esc(kyc.idNumber||'')}" class="mono"></div>
+          <div class="grid g2">
+            <div class="field"><label>Issuer (country/state)</label><input ${bk('idIssuer')} value="${esc(kyc.idIssuer||'')}"></div>
+            <div class="field"><label>Expires</label><input type="date" ${bk('idExpiry')} value="${esc(kyc.idExpiry||'')}"></div>
+          </div>
+          <hr>
+          <div class="field"><label>PEP / sanctions screen</label>
+            <select ${bk('pepStatus')}>${['Not screened','Cleared','Hit — escalate'].map(t=>`<option ${kyc.pepStatus===t?'selected':''}>${t}</option>`).join('')}</select>
+          </div>
+          <div class="field"><label>Screen date</label><input type="date" ${bk('screenedOn')} value="${esc(kyc.screenedOn||'')}"></div>
+          <div class="field"><label>KYC notes</label><textarea ${bk('notes')} rows="3">${esc(kyc.notes||'')}</textarea></div>
+          <label class="row" style="gap:6px;margin-top:8px"><input type="checkbox" ${b('kycComplete')} ${m.kycComplete?'checked':''} style="width:auto"> KYC complete</label>
+        </div>
+        <div class="card">
+          <h3>Tax form & accreditation</h3>
+          <div class="field"><label>Tax form on file</label>
+            <select ${b('taxForm')}>${['','W-9','W-8BEN','W-8BEN-E','W-8ECI','W-8IMY'].map(t=>`<option value="${t}" ${m.taxForm===t?'selected':''}>${t||'— select —'}</option>`).join('')}</select>
+          </div>
+          <label class="row" style="gap:6px"><input type="checkbox" ${b('taxFormOnFile')} ${m.taxFormOnFile?'checked':''} style="width:auto"> Signed form received</label>
+          <div class="field"><label>Collected on</label><input type="date" ${b('taxFormCollectedOn')} value="${esc(m.taxFormCollectedOn||'')}"></div>
+          <hr>
+          <div class="field"><label>Accredited investor?</label>
+            <select ${b('accredited')}>${[['','— n/a —'],['yes','Yes — accredited'],['no','No'],['pending','Under review']].map(([v,l])=>`<option value="${v}" ${String(m.accredited||'')===v?'selected':''}>${l}</option>`).join('')}</select>
+          </div>
+          <div class="field"><label>Basis</label>
+            <select ${b('accreditationBasis')}>
+              <option value="">— select —</option>
+              <option ${m.accreditationBasis==='Income'?'selected':''}>Income ($200k/$300k)</option>
+              <option ${m.accreditationBasis==='Net worth'?'selected':''}>Net worth ($1M ex-home)</option>
+              <option ${m.accreditationBasis==='Series licensed'?'selected':''}>Series 7/65/82 licensed</option>
+              <option ${m.accreditationBasis==='Entity $5M'?'selected':''}>Entity with $5M+ assets</option>
+              <option ${m.accreditationBasis==='Owners accredited'?'selected':''}>Entity — all owners accredited</option>
+              <option ${m.accreditationBasis==='Family office'?'selected':''}>Family office</option>
+            </select>
+          </div>
+          <div class="field"><label>Verified on</label><input type="date" ${b('accreditationVerifiedOn')} value="${esc(m.accreditationVerifiedOn||'')}"></div>
+          <div class="field"><label>Verification method</label>
+            <select ${b('accreditationMethod')}>${['','Self-certification','CPA letter','Attorney letter','Broker letter','Third-party verifier'].map(t=>`<option value="${t}" ${m.accreditationMethod===t?'selected':''}>${t||'— select —'}</option>`).join('')}</select>
+          </div>
+        </div>
+      </div>
+    </details>`;
+  }).join('');
+}
+
+/* ============================================================
+   TAB: BENEFICIAL OWNERS (FinCEN BOI)
+   ============================================================ */
+function tabBOI(e){
+  const idx=DB.entities.indexOf(e);
+  return `
+    <div class="card" style="margin-bottom:12px">
+      <h3>FinCEN Beneficial Ownership Information (BOI)</h3>
+      <div class="muted" style="font-size:12px;line-height:1.5">
+        Report any individual who directly or indirectly (a) exercises substantial control over the entity, or (b) owns 25% or more of the ownership interests.
+        Initial report due within 90 days of formation (30 days for entities formed on/after Jan 1, 2025). Updates due within 30 days of change.
+      </div>
+    </div>
+    <div class="toolbar"><button class="btn" onclick="addBO('${e.id}')">+ Add Beneficial Owner</button></div>
+    ${e.beneficialOwners.length?e.beneficialOwners.map((o,oi)=>{
+      const b=k=>`data-bind="entities[${idx}].beneficialOwners[${oi}].${k}"`;
+      return `<div class="card" style="margin-bottom:10px">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <strong>${esc(o.fullName||'(unnamed)')}</strong>
+          <button class="btn sm secondary" onclick="removeBO('${e.id}','${o.id}')">Remove</button>
+        </div>
+        <div class="grid g3">
+          <div class="field"><label>Full legal name</label><input ${b('fullName')} value="${esc(o.fullName||'')}"></div>
+          <div class="field"><label>Date of birth</label><input type="date" ${b('dob')} value="${esc(o.dob||'')}"></div>
+          <div class="field"><label>Residential address</label><input ${b('address')} value="${esc(o.address||'')}"></div>
+        </div>
+        <div class="grid g3">
+          <div class="field"><label>Control basis</label>
+            <select ${b('controlBasis')}>
+              <option value="">— select —</option>
+              <option ${o.controlBasis==='25%+ ownership'?'selected':''}>25%+ ownership</option>
+              <option ${o.controlBasis==='Senior officer'?'selected':''}>Senior officer</option>
+              <option ${o.controlBasis==='Appointment authority'?'selected':''}>Appointment authority</option>
+              <option ${o.controlBasis==='Important decisions'?'selected':''}>Important decisions</option>
+              <option ${o.controlBasis==='Other'?'selected':''}>Other substantial control</option>
+            </select>
+          </div>
+          <div class="field"><label>ID type</label>
+            <select ${b('idType')}>${['Driver License','Passport','State ID','Tribal ID','Foreign Passport'].map(t=>`<option ${o.idType===t?'selected':''}>${t}</option>`).join('')}</select>
+          </div>
+          <div class="field"><label>ID number</label><input ${b('idNumber')} value="${esc(o.idNumber||'')}" class="mono"></div>
+        </div>
+        <div class="grid g3">
+          <div class="field"><label>Issuing jurisdiction</label><input ${b('idIssuer')} value="${esc(o.idIssuer||'')}"></div>
+          <div class="field"><label>FinCEN ID (if any)</label><input ${b('fincenId')} value="${esc(o.fincenId||'')}" class="mono"></div>
+          <div class="field"><label>Reported on</label><input type="date" ${b('reportedOn')} value="${esc(o.reportedOn||'')}"></div>
+        </div>
+      </div>`;
+    }).join(''):'<div class="empty">No beneficial owners recorded.</div>'}
+    <div class="card" style="margin-top:12px">
+      <h3>Generate BOI report</h3>
+      <p class="muted" style="font-size:12px">Produces a summary document you can review with the filer. Submit the actual report at fincen.gov/boi.</p>
+      <button class="btn" onclick="generateDoc('${e.id}','boi')">Generate BOI Summary</button>
+    </div>
+  `;
+}
+function addBO(eid){
+  const e=byId(DB.entities,eid);
+  e.beneficialOwners.push({id:uid(),fullName:'',dob:'',address:'',controlBasis:'',idType:'Driver License',idNumber:'',idIssuer:'',fincenId:'',reportedOn:''});
+  save();render();
+}
+function removeBO(eid,oid){
+  if(!confirm('Remove this beneficial owner?'))return;
+  const e=byId(DB.entities,eid);
+  e.beneficialOwners=e.beneficialOwners.filter(o=>o.id!==oid);
+  save();render();
+}
+
+/* ============================================================
+   TAB: DOCUMENTS
+   ============================================================ */
+function tabDocuments(e){
+  return `
+    <div class="card" style="margin-bottom:12px">
+      <h3>Document library</h3>
+      <p class="muted" style="font-size:12px;margin:0">Generate boilerplate documents, or mark externally produced documents (EIN letter, filed articles) as received.</p>
+    </div>
+    <div class="grid g2">
+      ${DOC_TYPES.map(dt=>{
+        const matching=e.documents.filter(d=>d.type===dt.key);
+        return `<div class="card">
+          <div class="row" style="justify-content:space-between;align-items:start">
+            <div>
+              <strong>${esc(dt.label)}</strong><br>
+              <span class="muted" style="font-size:11px">${dt.generate?'generator':''}${dt.generate&&dt.upload?' · ':''}${dt.upload?'upload/paste':''}${dt.perMember?' · per member':''}</span>
+            </div>
+            <div class="row" style="gap:4px">
+              ${dt.generate?`<button class="btn sm" onclick="generateDoc('${e.id}','${dt.key}')">Generate</button>`:''}
+              <button class="btn sm secondary" onclick="attachDoc('${e.id}','${dt.key}')">Attach</button>
+            </div>
+          </div>
+          ${matching.length?`<table style="margin-top:8px">
+            <tbody>${matching.map(d=>`<tr>
+              <td><a href="#" onclick="viewDoc('${e.id}','${d.id}');return false">${esc(d.title||dt.label)}</a>${d.memberId?'<br><span class="muted" style="font-size:11px">'+esc((byId(e.members,d.memberId)||{}).name||'')+'</span>':''}</td>
+              <td style="width:120px"><span class="chip ${d.status==='Final'?'good':'warn'}">${esc(d.status||'Draft')}</span></td>
+              <td style="width:110px" class="muted">${fmt(d.createdAt||'').slice(0,10)}</td>
+              <td style="width:40px"><button class="btn sm secondary" onclick="deleteDoc('${e.id}','${d.id}')">×</button></td>
+            </tr>`).join('')}</tbody>
+          </table>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+/* ============================================================
+   TAB: FILINGS
+   ============================================================ */
+function tabFilings(e){
+  const idx=DB.entities.indexOf(e);
+  return `
+    <div class="toolbar"><button class="btn" onclick="addFiling('${e.id}')">+ Add Filing</button></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Filing</th><th>Due</th><th>Status</th><th>Recurring</th><th>Note</th><th></th></tr></thead>
+        <tbody>
+        ${e.filings.map((f,fi)=>{
+          const b=k=>`data-bind="entities[${idx}].filings[${fi}].${k}"`;
+          const d=daysUntil(f.dueDate);
+          return `<tr>
+            <td><input ${b('name')} value="${esc(f.name)}"></td>
+            <td style="width:180px"><input type="date" ${b('dueDate')} value="${esc(f.dueDate||'')}">
+              ${d!==null?`<div class="chip ${d<0?'bad':d<14?'warn':'good'}" style="margin-top:4px">${d<0?(-d)+'d overdue':d+'d'}</div>`:''}
+            </td>
+            <td style="width:120px"><select ${b('status')}>${['Pending','In Progress','Filed','N/A'].map(s=>`<option ${f.status===s?'selected':''}>${s}</option>`).join('')}</select></td>
+            <td style="width:70px"><input type="checkbox" ${b('recurring')} ${f.recurring?'checked':''} style="width:auto"></td>
+            <td><input ${b('note')} value="${esc(f.note||'')}"></td>
+            <td><button class="btn sm secondary" onclick="removeFiling('${e.id}','${f.id}')">×</button></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+function addFiling(eid){
+  const e=byId(DB.entities,eid);
+  e.filings.push({id:uid(),name:'New Filing',dueDate:'',status:'Pending',recurring:false,note:''});
+  save();render();
+}
+function removeFiling(eid,fid){
+  const e=byId(DB.entities,eid);
+  e.filings=e.filings.filter(f=>f.id!==fid);
+  save();render();
+}
+
+/* ============================================================
+   TAB: RESOLUTIONS / CONSENTS
+   ============================================================ */
+function tabResolutions(e){
+  return `
+    <div class="toolbar">
+      <button class="btn" onclick="newResolution('${e.id}','Unanimous Written Consent')">+ Member Consent</button>
+      <button class="btn" onclick="newResolution('${e.id}','Corporate Resolution')">+ Resolution</button>
+    </div>
+    ${e.resolutions.length?e.resolutions.map(r=>`
+      <div class="card" style="margin-bottom:10px">
+        <div class="row" style="justify-content:space-between">
+          <div><strong>${esc(r.title)}</strong><br><span class="muted" style="font-size:11px">${esc(r.kind)} · ${fmt(r.date)}</span></div>
+          <div class="row" style="gap:4px">
+            <button class="btn sm" onclick="editResolution('${e.id}','${r.id}')">View / Edit</button>
+            <button class="btn sm secondary" onclick="removeResolution('${e.id}','${r.id}')">×</button>
+          </div>
+        </div>
+      </div>`).join(''):'<div class="empty">No resolutions recorded.</div>'}
+  `;
+}
+function newResolution(eid,kind){
+  const e=byId(DB.entities,eid);
+  const r={id:uid(),kind,title:kind+' — '+new Date().toLocaleDateString(),date:new Date().toISOString().slice(0,10),body:'',signedBy:[]};
+  e.resolutions.push(r);save();editResolution(eid,r.id);
+}
+function removeResolution(eid,rid){
+  if(!confirm('Delete this resolution?'))return;
+  const e=byId(DB.entities,eid);
+  e.resolutions=e.resolutions.filter(r=>r.id!==rid);save();render();
+}
+function editResolution(eid,rid){
+  const e=byId(DB.entities,eid);
+  const r=byId(e.resolutions,rid);
+  openModal(`
+    <button class="close" onclick="closeModal()">×</button>
+    <h2>${esc(r.kind)}</h2>
+    <div class="field"><label>Title</label><input id="rTitle" value="${esc(r.title)}"></div>
+    <div class="field"><label>Date</label><input type="date" id="rDate" value="${esc(r.date)}"></div>
+    <div class="field"><label>Resolved (body)</label><textarea id="rBody" rows="10">${esc(r.body||suggestResolutionBody(r.kind,e))}</textarea></div>
+    <div class="field"><label>Signed by (comma-separated)</label><input id="rSigned" value="${esc((r.signedBy||[]).join(', '))}" placeholder="Member names who consented"></div>
+    <div class="toolbar">
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveResolution('${eid}','${rid}')">Save</button>
+      <button class="btn" onclick="saveResolution('${eid}','${rid}',true)">Save & Preview</button>
+    </div>
+  `);
+}
+function suggestResolutionBody(kind,e){
+  if(kind==='Unanimous Written Consent'){
+    return `RESOLVED, that the undersigned, constituting all of the members of ${e.name}, a ${e.state} ${e.type}, hereby consent to the following actions:\n\n1. [Describe action]\n\nThis written consent may be executed in counterparts and shall have the same force and effect as if executed at a duly called meeting of the members.`;
+  }
+  return `WHEREAS, [recital];\n\nNOW, THEREFORE, BE IT RESOLVED, that ${e.name} hereby [action]; and\n\nFURTHER RESOLVED, that the officers of the Company are authorized to take any and all actions necessary to effectuate the foregoing.`;
+}
+function saveResolution(eid,rid,preview){
+  const e=byId(DB.entities,eid);
+  const r=byId(e.resolutions,rid);
+  r.title=document.getElementById('rTitle').value;
+  r.date=document.getElementById('rDate').value;
+  r.body=document.getElementById('rBody').value;
+  r.signedBy=document.getElementById('rSigned').value.split(',').map(s=>s.trim()).filter(Boolean);
+  save();closeModal();
+  if(preview) previewResolution(e,r);
+  else render();
+}
+function previewResolution(e,r){
+  const html=`<h1>${esc(r.title)}</h1>
+    <p style="text-align:center">${esc(e.name)} · ${fmt(r.date)}</p>
+    <div style="white-space:pre-wrap">${esc(r.body)}</div>
+    ${r.signedBy.length?`<h2>Signatures</h2>${r.signedBy.map(s=>`<div class="sig">${esc(s)}</div>`).join('')}`:''}`;
+  openModal(`<button class="close" onclick="closeModal()">×</button>
+    <h2>Preview</h2><div class="doc-preview">${html}</div>
+    <div class="toolbar"><button class="btn" onclick="printDoc()">Print</button></div>`);
+}
+
+/* ============================================================
+   TAB: CHECKLIST
+   ============================================================ */
+function tabChecklist(e){
+  const idx=DB.entities.indexOf(e);
+  const done=e.checklist.filter(c=>c.done).length;
+  return `
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h3 style="margin:0">Formation checklist</h3>
+        <span class="chip ${done===e.checklist.length?'good':'warn'}">${done}/${e.checklist.length} complete</span>
+      </div>
+      <div class="bar" style="margin-bottom:12px"><div style="width:${(done/Math.max(1,e.checklist.length))*100}%"></div></div>
+      <ul class="checklist">
+        ${e.checklist.map((c,ci)=>`<li>
+          <input type="checkbox" data-bind="entities[${idx}].checklist[${ci}].done" ${c.done?'checked':''}>
+          <input style="flex:1" data-bind="entities[${idx}].checklist[${ci}].label" value="${esc(c.label)}">
+          <button class="btn sm secondary" onclick="removeChecklistItem('${e.id}','${c.id}')">×</button>
+        </li>`).join('')}
+      </ul>
+      <div class="toolbar left" style="margin-top:10px"><button class="btn sm" onclick="addChecklistItem('${e.id}')">+ Add item</button></div>
+    </div>
+  `;
+}
+function addChecklistItem(eid){
+  const e=byId(DB.entities,eid);
+  e.checklist.push({id:uid(),label:'New task',done:false});save();render();
+}
+function removeChecklistItem(eid,cid){
+  const e=byId(DB.entities,eid);
+  e.checklist=e.checklist.filter(c=>c.id!==cid);save();render();
+}
+
+/* ============================================================
+   VIEW: ENTITIES LIST
+   ============================================================ */
+function viewEntities(){
+  return `
+    <h1>Entities</h1>
+    <div class="sub">All legal entities under management.</div>
+    <div class="toolbar"><button class="btn" onclick="openNewEntity()">+ New Entity</button></div>
+    ${DB.entities.length?`<div class="card" style="padding:0"><table>
+      <thead><tr><th>Name</th><th>Type</th><th>State</th><th>Formed</th><th>EIN</th><th>Members</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      ${DB.entities.map(e=>`<tr class="clickable" onclick="go('entity',{entityId:'${e.id}'})">
+        <td><strong>${esc(e.name)}</strong>${e.dba?'<br><span class="muted">dba '+esc(e.dba)+'</span>':''}</td>
+        <td>${esc(e.type)}</td>
+        <td>${esc(e.state)}</td>
+        <td>${fmt(e.formedOn)}</td>
+        <td class="mono">${esc(e.ein||'—')}</td>
+        <td>${e.members.length}</td>
+        <td><span class="status-dot ${e.status==='Active'?'good':e.status==='Draft'?'warn':'muted'}"></span>${esc(e.status)}</td>
+        <td onclick="event.stopPropagation()"><button class="btn sm secondary" onclick="deleteEntity('${e.id}')">Delete</button></td>
+      </tr>`).join('')}
+      </tbody></table></div>`:'<div class="empty">No entities yet.</div>'}
+  `;
+}
+
+/* ============================================================
+   VIEW: FILING CALENDAR (all entities)
+   ============================================================ */
+function viewFilings(){
+  const rows=[];
+  DB.entities.forEach(e=>e.filings.forEach(f=>{
+    rows.push({entity:e,filing:f,days:daysUntil(f.dueDate)});
+  }));
+  rows.sort((a,b)=>{
+    if(a.filing.dueDate&&!b.filing.dueDate)return -1;
+    if(!a.filing.dueDate&&b.filing.dueDate)return 1;
+    return (a.days??9e9)-(b.days??9e9);
+  });
+  return `
+    <h1>Filing Calendar</h1>
+    <div class="sub">All filings across every entity, soonest due first.</div>
+    ${rows.length?`<div class="card" style="padding:0"><table>
+      <thead><tr><th>Entity</th><th>Filing</th><th>Due</th><th>Countdown</th><th>Status</th><th>Note</th></tr></thead>
+      <tbody>
+      ${rows.map(r=>`<tr class="clickable" onclick="go('entity',{entityId:'${r.entity.id}',tab:'filings'})">
+        <td>${esc(r.entity.name)}</td>
+        <td>${esc(r.filing.name)}</td>
+        <td>${fmt(r.filing.dueDate)}</td>
+        <td>${r.days!==null?`<span class="chip ${r.days<0?'bad':r.days<14?'warn':'good'}">${r.days<0?(-r.days)+'d overdue':r.days+'d'}</span>`:'<span class="chip">—</span>'}</td>
+        <td>${esc(r.filing.status)}</td>
+        <td class="muted">${esc(r.filing.note||'')}</td>
+      </tr>`).join('')}
+      </tbody></table></div>`:'<div class="empty">No filings scheduled.</div>'}
+  `;
+}
+
+/* ============================================================
+   VIEW: BENEFICIAL OWNERS (all entities)
+   ============================================================ */
+function viewBOI(){
+  const all=[];
+  DB.entities.forEach(e=>e.beneficialOwners.forEach(o=>all.push({entity:e,owner:o})));
+  return `
+    <h1>Beneficial Owners</h1>
+    <div class="sub">FinCEN BOI roll-up across all entities.</div>
+    ${all.length?`<div class="card" style="padding:0"><table>
+      <thead><tr><th>Entity</th><th>Owner</th><th>Basis</th><th>ID</th><th>FinCEN ID</th><th>Reported</th></tr></thead>
+      <tbody>
+      ${all.map(r=>`<tr class="clickable" onclick="go('entity',{entityId:'${r.entity.id}',tab:'boi'})">
+        <td>${esc(r.entity.name)}</td>
+        <td>${esc(r.owner.fullName||'(unnamed)')}</td>
+        <td>${esc(r.owner.controlBasis||'—')}</td>
+        <td class="mono">${esc(r.owner.idType||'')} ${esc(r.owner.idNumber||'')}</td>
+        <td class="mono">${esc(r.owner.fincenId||'—')}</td>
+        <td>${fmt(r.owner.reportedOn)}</td>
+      </tr>`).join('')}
+      </tbody></table></div>`:'<div class="empty">No beneficial owners recorded.</div>'}
+  `;
+}
+
+/* ============================================================
+   VIEW: TEMPLATES (preview all document generators)
+   ============================================================ */
+function viewTemplates(){
+  return `
+    <h1>Document Templates</h1>
+    <div class="sub">These generators produce editable drafts. Review with counsel before using on actual filings.</div>
+    <div class="grid g2">
+      ${DOC_TYPES.filter(d=>d.generate).map(d=>`<div class="card">
+        <strong>${esc(d.label)}</strong>
+        <p class="muted" style="font-size:12px">${templateDescription(d.key)}</p>
+      </div>`).join('')}
+    </div>
+    <hr>
+    <div class="card">
+      <h3>Using the generators</h3>
+      <ol class="muted" style="font-size:12px;line-height:1.7;padding-left:18px">
+        <li>Open an entity → Documents tab.</li>
+        <li>Click <strong>Generate</strong> next to any template.</li>
+        <li>Review the preview, edit inline, then save as Final or print to PDF via your browser.</li>
+        <li>Per-member documents (W-9, ownership certs, KYC packs) prompt for which member.</li>
+      </ol>
+    </div>
+  `;
+}
+function templateDescription(k){
+  const m={
+    articles:'State-specific Articles of Organization cover sheet pulling entity name, purpose, registered agent, and organizer.',
+    certFormation:'Delaware-style Certificate of Formation variant; use in DE, TX, WA.',
+    operatingAgreement:'Multi-member LLC Operating Agreement with capital, allocations, distributions, management, transfer restrictions, and signature blocks.',
+    memberLedger:'Tabular ledger of all current and historical members, ownership %, and capital contributions.',
+    ownershipCert:'Numbered ownership certificate for a specific member.',
+    kyc:'Formatted KYC/AML package compiling identity, ID, screening, and source-of-funds for a single member.',
+    boi:'Summary BOI report template listing beneficial owners and control basis.',
+    resolution:'Corporate resolution / member consent boilerplate with signature blocks.'
+  };
+  return m[k]||'';
+}
+
+/* ============================================================
+   VIEW: SETTINGS
+   ============================================================ */
+function viewSettings(){
+  return `
+    <h1>Settings</h1>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Organization</h3>
+        <div class="field"><label>Firm / org name</label><input data-bind="settings.orgName" value="${esc(DB.settings.orgName||'')}"></div>
+        <div class="field"><label>Preparer name</label><input data-bind="settings.preparerName" value="${esc(DB.settings.preparerName||'')}"></div>
+        <div class="field"><label>Preparer email</label><input data-bind="settings.preparerEmail" value="${esc(DB.settings.preparerEmail||'')}"></div>
+      </div>
+      <div class="card">
+        <h3>Data</h3>
+        <p class="muted" style="font-size:12px">All data lives in this browser's localStorage. Export regularly for safekeeping.</p>
+        <div class="toolbar left">
+          <button class="btn" onclick="exportData()">Export JSON</button>
+          <button class="btn secondary" onclick="document.getElementById('importFile').click()">Import JSON</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+          <button class="btn danger" onclick="wipeAll()">Wipe all data</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='entity-crm-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{DB=JSON.parse(r.result);save();render();alert('Imported.');}
+    catch(err){alert('Invalid JSON: '+err.message)}
+  };
+  r.readAsText(f);
+}
+function wipeAll(){
+  if(!confirm('Delete ALL entities and settings from this browser? Cannot be undone.'))return;
+  if(!confirm('Really wipe everything?'))return;
+  localStorage.removeItem(STORAGE_KEY);
+  DB=load();go('dashboard');
+}
+
+/* ============================================================
+   MODAL + NEW ENTITY WIZARD
+   ============================================================ */
+function openModal(html){
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal(){document.getElementById('modal').classList.remove('active')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+function openNewEntity(){
+  openModal(`
+    <button class="close" onclick="closeModal()">×</button>
+    <h2>New Entity</h2>
+    <div class="grid g2">
+      <div class="field"><label>Legal name</label><input id="ne_name" placeholder="e.g. Acme Holdings LLC"></div>
+      <div class="field"><label>Entity type</label>
+        <select id="ne_type">${['LLC','LP','LLP','C-Corp','S-Corp','Series LLC','Holding Co'].map(t=>`<option>${t}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>State of formation</label>
+        <select id="ne_state">${US_STATES.map(s=>`<option value="${s[0]}" ${s[0]==='DE'?'selected':''}>${s[0]} — ${s[1]}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Intended formation date</label><input type="date" id="ne_date" value="${new Date().toISOString().slice(0,10)}"></div>
+    </div>
+    <div class="field"><label>Purpose / description</label><textarea id="ne_purpose" rows="2" placeholder="Any lawful business purpose…"></textarea></div>
+    <div class="toolbar">
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="createEntityFromModal()">Create</button>
+    </div>
+  `);
+}
+function createEntityFromModal(){
+  const e=newEntity({
+    name:document.getElementById('ne_name').value||'New Entity',
+    type:document.getElementById('ne_type').value,
+    state:document.getElementById('ne_state').value,
+    formedOn:document.getElementById('ne_date').value,
+    purpose:document.getElementById('ne_purpose').value,
+  });
+  closeModal();go('entity',{entityId:e.id,tab:'overview'});
+}
+
+/* ============================================================
+   DOCUMENT GENERATORS
+   ============================================================ */
+function generateDoc(eid,type){
+  const e=byId(DB.entities,eid);
+  const dt=DOC_TYPES.find(x=>x.key===type);
+  if(dt.perMember){
+    if(!e.members.length){alert('Add members first.');return}
+    let opts=e.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+    openModal(`<button class="close" onclick="closeModal()">×</button>
+      <h2>Select member</h2>
+      <div class="field"><label>Member</label><select id="genMember">${opts}</select></div>
+      <div class="toolbar">
+        <button class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn" onclick="finishGenerate('${eid}','${type}',document.getElementById('genMember').value)">Generate</button>
+      </div>`);
+    return;
+  }
+  finishGenerate(eid,type,null);
+}
+function finishGenerate(eid,type,memberId){
+  const e=byId(DB.entities,eid);
+  const m=memberId?byId(e.members,memberId):null;
+  let body='';let title='';
+  switch(type){
+    case 'articles': ({title,body}=genArticles(e));break;
+    case 'certFormation': ({title,body}=genCertFormation(e));break;
+    case 'operatingAgreement': ({title,body}=genOperatingAgreement(e));break;
+    case 'memberLedger': ({title,body}=genMemberLedger(e));break;
+    case 'ownershipCert': ({title,body}=genOwnershipCert(e,m));break;
+    case 'kyc': ({title,body}=genKYCPack(e,m));break;
+    case 'boi': ({title,body}=genBOI(e));break;
+    case 'resolution': ({title,body}=genResolution(e));break;
+    default: body='(No generator yet for '+type+')';title=type;
+  }
+  const doc={id:uid(),type,title,body,status:'Draft',memberId:memberId||null,createdAt:new Date().toISOString()};
+  e.documents.push(doc);
+  save();closeModal();viewDoc(eid,doc.id);
+}
+
+function genArticles(e){
+  return {title:`Articles of Organization — ${e.name}`,body:
+`<h1>Articles of Organization</h1>
+<p style="text-align:center"><strong>${esc(e.name)}</strong></p>
+<p style="text-align:center">State of ${esc(stateName(e.state))}</p>
+
+<h2>Article I — Name</h2>
+<p>The name of the limited liability company is <strong>${esc(e.name)}</strong>.</p>
+
+<h2>Article II — Purpose</h2>
+<p>${esc(e.purpose||'The Company is formed to engage in any lawful act or activity for which a limited liability company may be organized in the State of '+stateName(e.state)+'.')}</p>
+
+<h2>Article III — Principal Office</h2>
+<p>${esc(e.principalAddress||'[Principal office address]')}</p>
+
+<h2>Article IV — Registered Agent</h2>
+<p>${esc(e.registeredAgent.name||'[Registered agent name]')}<br>${esc(e.registeredAgent.address||'[Registered agent address]')}</p>
+
+<h2>Article V — Duration</h2>
+<p>The duration of the Company shall be perpetual.</p>
+
+<h2>Article VI — Management</h2>
+<p>The Company shall be ${e.members.length>1?'member-managed by the members listed on the member schedule attached hereto':'manager-managed'}.</p>
+
+<h2>Article VII — Organizer</h2>
+<p>The name and address of the organizer are:<br>${esc(DB.settings.preparerName||'[Organizer name]')}<br>${esc(DB.settings.orgName||'')}</p>
+
+<p style="margin-top:30px">Executed on ${fmt(e.formedOn)||'[date]'}</p>
+<div class="sig">${esc(DB.settings.preparerName||'Organizer')}</div>`};
+}
+function genCertFormation(e){
+  const a=genArticles(e);
+  return {title:`Certificate of Formation — ${e.name}`,body:a.body.replace('Articles of Organization','Certificate of Formation')};
+}
+function genOperatingAgreement(e){
+  const total=e.members.reduce((s,m)=>s+Number(m.ownership||0),0);
+  const memberRows=e.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.memberType)}</td><td>${pct(m.ownership)}</td><td>$${Number(m.capitalContribution||0).toLocaleString()}</td></tr>`).join('');
+  return {title:`Operating Agreement — ${e.name}`,body:
+`<h1>Limited Liability Company Operating Agreement</h1>
+<p style="text-align:center"><strong>${esc(e.name)}</strong><br>A ${esc(stateName(e.state))} Limited Liability Company</p>
+<p>This Operating Agreement (the "Agreement") is entered into as of ${fmt(e.formedOn)||'[date]'} by and among the undersigned members (each a "Member" and collectively the "Members") of ${esc(e.name)} (the "Company").</p>
+
+<h2>1. Formation</h2>
+<p>The Company was formed on ${fmt(e.formedOn)||'[date]'} pursuant to the ${esc(stateName(e.state))} Limited Liability Company Act upon the filing of its ${esc((STATE_META[e.state]||{}).formingDoc||'formation document')} with the Secretary of State.</p>
+
+<h2>2. Name & Principal Place of Business</h2>
+<p>The name of the Company is ${esc(e.name)}. The principal place of business is ${esc(e.principalAddress||'[address]')}.</p>
+
+<h2>3. Purpose</h2>
+<p>${esc(e.purpose||'The Company may engage in any lawful business permitted under the laws of '+stateName(e.state)+'.')}</p>
+
+<h2>4. Term</h2>
+<p>The term of the Company shall be perpetual, unless dissolved pursuant to this Agreement.</p>
+
+<h2>5. Members, Capital, and Ownership</h2>
+<p>The Members, their initial capital contributions, and their respective Percentage Interests are set forth below:</p>
+<table style="width:100%;border-collapse:collapse;margin:8px 0">
+  <thead><tr><th style="text-align:left;border-bottom:1px solid #000">Member</th><th style="text-align:left;border-bottom:1px solid #000">Type</th><th style="text-align:left;border-bottom:1px solid #000">Ownership %</th><th style="text-align:left;border-bottom:1px solid #000">Capital</th></tr></thead>
+  <tbody>${memberRows||'<tr><td colspan="4"><em>(no members)</em></td></tr>'}</tbody>
+</table>
+<p><em>Total ownership: ${pct(total)}.</em></p>
+
+<h2>6. Allocations and Distributions</h2>
+<p>Profits and losses shall be allocated among the Members in proportion to their Percentage Interests. Distributions shall be made at such times and in such amounts as determined by the ${e.members.length>1?'Members':'Manager'}, pro rata to Percentage Interests.</p>
+
+<h2>7. Management</h2>
+<p>The Company shall be ${e.members.length>1?'member-managed':'manager-managed'}. Each Member shall have authority proportionate to its Percentage Interest unless otherwise provided herein. Actions requiring approval of Members holding more than 50% of Percentage Interests include, without limitation: admission of new Members, amendment of this Agreement, merger or sale of substantially all assets, dissolution.</p>
+
+<h2>8. Transfer Restrictions</h2>
+<p>No Member may transfer, pledge, or encumber its interest in the Company without the prior written consent of Members holding a majority of the remaining Percentage Interests, except as expressly permitted herein.</p>
+
+<h2>9. Books and Records; Tax Matters</h2>
+<p>The Company shall maintain complete and accurate books and records at its principal place of business. The Company's fiscal year shall end on ${esc(e.fiscalYearEnd||'December 31')}. The Company shall be treated as a ${esc(e.taxClassification)} for U.S. federal income tax purposes.</p>
+
+<h2>10. Dissolution</h2>
+<p>The Company shall be dissolved upon: (a) the written agreement of all Members; (b) entry of a decree of judicial dissolution; or (c) any other event specified in the ${esc(stateName(e.state))} LLC Act. Upon dissolution, the Company's assets shall be distributed in accordance with applicable law and the Percentage Interests of the Members.</p>
+
+<h2>11. Indemnification</h2>
+<p>The Company shall indemnify each Member and Manager to the fullest extent permitted by law against any loss, damage, claim, or expense incurred in connection with the Company, except to the extent resulting from such person's fraud, willful misconduct, or gross negligence.</p>
+
+<h2>12. Governing Law</h2>
+<p>This Agreement shall be governed by and construed in accordance with the laws of the State of ${esc(stateName(e.state))}, without regard to its conflict of laws principles.</p>
+
+<h2>13. Entire Agreement</h2>
+<p>This Agreement constitutes the entire agreement among the Members with respect to the Company and supersedes all prior agreements and understandings.</p>
+
+<h2>Signatures</h2>
+<p>IN WITNESS WHEREOF, the undersigned Members have executed this Agreement as of the date first written above.</p>
+${e.members.map(m=>`<div class="sig">${esc(m.name||'[Member]')}<br><span style="font-size:10px">${esc(m.memberType)} — ${pct(m.ownership)}</span></div>`).join('')||'<div class="sig">[Member]</div>'}`};
+}
+function genMemberLedger(e){
+  const rows=e.members.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.name)}</td><td>${esc(m.memberType)}</td><td>${esc(m.role||'')}</td><td>${pct(m.ownership)}</td><td>$${Number(m.capitalContribution||0).toLocaleString()}</td><td>${fmt(m.admittedOn)}</td></tr>`).join('');
+  return {title:`Member Ledger — ${e.name}`,body:
+`<h1>Member Ledger</h1>
+<p style="text-align:center">${esc(e.name)} · ${esc(e.state)} ${esc(e.type)}</p>
+<p>As of ${fmt(new Date().toISOString().slice(0,10))}</p>
+<table style="width:100%;border-collapse:collapse;margin-top:10px">
+  <thead><tr>
+    <th style="text-align:left;border-bottom:1px solid #000">#</th>
+    <th style="text-align:left;border-bottom:1px solid #000">Member</th>
+    <th style="text-align:left;border-bottom:1px solid #000">Type</th>
+    <th style="text-align:left;border-bottom:1px solid #000">Role</th>
+    <th style="text-align:left;border-bottom:1px solid #000">Ownership %</th>
+    <th style="text-align:left;border-bottom:1px solid #000">Capital</th>
+    <th style="text-align:left;border-bottom:1px solid #000">Admitted</th>
+  </tr></thead>
+  <tbody>${rows||'<tr><td colspan="7"><em>(no members)</em></td></tr>'}</tbody>
+</table>
+<p style="margin-top:20px">Certified true and correct by:</p>
+<div class="sig">${esc(DB.settings.preparerName||'Authorized Signatory')}</div>`};
+}
+function genOwnershipCert(e,m){
+  const num=(e.members.findIndex(x=>x.id===m.id)+1).toString().padStart(3,'0');
+  return {title:`Ownership Certificate #${num} — ${m.name}`,body:
+`<h1>Certificate of Membership Interest</h1>
+<p style="text-align:center"><strong>Certificate No. ${num}</strong></p>
+<p style="text-align:center">${esc(e.name)}<br>A ${esc(stateName(e.state))} ${esc(e.type)}</p>
+<p style="margin-top:24px">THIS CERTIFIES that <strong>${esc(m.name)}</strong> is the record holder of <strong>${pct(m.ownership)}</strong> of the membership interests of ${esc(e.name)}, subject in all respects to the Operating Agreement of the Company dated ${fmt(e.formedOn)||'[date]'}.</p>
+<p>Initial capital contribution: <strong>$${Number(m.capitalContribution||0).toLocaleString()}</strong></p>
+<p>Admitted: ${fmt(m.admittedOn)||'—'}</p>
+<p style="margin-top:30px">The interests represented by this certificate have not been registered under the Securities Act of 1933 and may not be transferred except in compliance with such Act and the Operating Agreement of the Company.</p>
+<div style="margin-top:40px;display:flex;justify-content:space-between">
+  <div class="sig">Authorized Signatory</div>
+  <div class="sig">Date</div>
+</div>`};
+}
+function genKYCPack(e,m){
+  const k=m.kyc||{};
+  const row=(l,v)=>`<tr><td style="width:40%;color:#444">${l}</td><td><strong>${esc(v||'—')}</strong></td></tr>`;
+  return {title:`KYC/AML Package — ${m.name}`,body:
+`<h1>KYC / AML Information Package</h1>
+<p style="text-align:center">${esc(e.name)} · Member: ${esc(m.name)}</p>
+<p>Collected on ${fmt(new Date().toISOString().slice(0,10))}</p>
+
+<h2>Identity</h2>
+<table style="width:100%;border-collapse:collapse">
+${row('Full legal name',k.fullLegalName||m.name)}
+${row('Date of birth',fmt(k.dob))}
+${row('SSN / ITIN / TIN',k.ssnItin)}
+${row('Residence address',k.address)}
+${row('City / State / Postal',[k.city,k.stateRegion,k.postalCode].filter(Boolean).join(', '))}
+${row('Country',k.country)}
+${row('Phone',k.phone)}
+${row('Email',k.email)}
+${row('Occupation',k.occupation)}
+${row('Source of funds',k.sourceOfFunds)}
+</table>
+
+<h2>Government ID</h2>
+<table style="width:100%;border-collapse:collapse">
+${row('ID type',k.idType)}
+${row('ID number',k.idNumber)}
+${row('Issuer',k.idIssuer)}
+${row('Expires',fmt(k.idExpiry))}
+</table>
+
+<h2>Screening & tax</h2>
+<table style="width:100%;border-collapse:collapse">
+${row('PEP / sanctions status',k.pepStatus)}
+${row('Screened on',fmt(k.screenedOn))}
+${row('Tax form on file',m.taxForm+(m.taxFormOnFile?' (received)':' (pending)'))}
+${row('Tax form collected',fmt(m.taxFormCollectedOn))}
+${row('Accredited investor',m.accredited==='yes'?'Yes — '+(m.accreditationBasis||''):m.accredited==='no'?'No':m.accredited||'n/a')}
+${row('Accreditation verified',fmt(m.accreditationVerifiedOn)+(m.accreditationMethod?' via '+m.accreditationMethod:''))}
+</table>
+
+<p style="margin-top:20px;font-size:11px;color:#555"><em>KYC notes:</em> ${esc(k.notes||'—')}</p>
+
+<div style="margin-top:30px;display:flex;justify-content:space-between">
+  <div class="sig">Member signature</div>
+  <div class="sig">Compliance reviewer</div>
+</div>`};
+}
+function genBOI(e){
+  const rows=e.beneficialOwners.map((o,i)=>`<tr>
+    <td>${i+1}</td><td>${esc(o.fullName)}</td><td>${fmt(o.dob)}</td><td>${esc(o.address)}</td>
+    <td>${esc(o.controlBasis)}</td><td>${esc(o.idType)} ${esc(o.idNumber)}</td><td>${esc(o.idIssuer)}</td>
+  </tr>`).join('');
+  return {title:`BOI Report Summary — ${e.name}`,body:
+`<h1>Beneficial Ownership Information (BOI) — Summary</h1>
+<p style="text-align:center">${esc(e.name)} · ${esc(e.state)} ${esc(e.type)}${e.ein?' · EIN '+esc(e.ein):''}</p>
+<p>Prepared ${fmt(new Date().toISOString().slice(0,10))} by ${esc(DB.settings.preparerName||'preparer')}</p>
+
+<h2>Reporting Company</h2>
+<p><strong>Legal name:</strong> ${esc(e.name)}<br>
+<strong>Jurisdiction of formation:</strong> ${esc(stateName(e.state))}<br>
+<strong>Principal address:</strong> ${esc(e.principalAddress||'—')}<br>
+<strong>EIN:</strong> ${esc(e.ein||'—')}</p>
+
+<h2>Beneficial Owners</h2>
+${e.beneficialOwners.length?`<table style="width:100%;border-collapse:collapse;font-size:11px">
+<thead><tr>
+  <th style="text-align:left;border-bottom:1px solid #000">#</th>
+  <th style="text-align:left;border-bottom:1px solid #000">Full name</th>
+  <th style="text-align:left;border-bottom:1px solid #000">DOB</th>
+  <th style="text-align:left;border-bottom:1px solid #000">Address</th>
+  <th style="text-align:left;border-bottom:1px solid #000">Control basis</th>
+  <th style="text-align:left;border-bottom:1px solid #000">ID</th>
+  <th style="text-align:left;border-bottom:1px solid #000">Issuer</th>
+</tr></thead>
+<tbody>${rows}</tbody></table>`:'<p><em>No beneficial owners recorded.</em></p>'}
+
+<p style="margin-top:14px;font-size:11px">This summary is an internal working document. The authoritative filing must be submitted electronically at <strong>fincen.gov/boi</strong>.</p>`};
+}
+function genResolution(e){
+  return {title:'Corporate Resolution — '+new Date().toLocaleDateString(),body:
+`<h1>Corporate Resolution</h1>
+<p style="text-align:center">${esc(e.name)}</p>
+<p style="text-align:center">${fmt(new Date().toISOString().slice(0,10))}</p>
+<p>WHEREAS, the ${e.members.length>1?'Members':'sole Member'} of ${esc(e.name)} deem it in the best interest of the Company to take the action set forth below;</p>
+<p>NOW, THEREFORE, BE IT RESOLVED, that [describe action]; and</p>
+<p>FURTHER RESOLVED, that any officer or authorized person of the Company is authorized to execute and deliver such documents and take such further actions as may be necessary or appropriate to carry out the intent of the foregoing resolutions.</p>
+${e.members.map(m=>`<div class="sig">${esc(m.name)}</div>`).join('')}`};
+}
+function stateName(code){const s=US_STATES.find(x=>x[0]===code);return s?s[1]:code}
+
+/* ============================================================
+   DOC VIEWER / ATTACH / DELETE
+   ============================================================ */
+function viewDoc(eid,did){
+  const e=byId(DB.entities,eid);
+  const d=byId(e.documents,did);
+  if(!d)return;
+  openModal(`<button class="close" onclick="closeModal()">×</button>
+    <h2>${esc(d.title)}</h2>
+    <div class="row" style="gap:8px;margin-bottom:10px">
+      <span class="chip ${d.status==='Final'?'good':'warn'}">${esc(d.status)}</span>
+      <span class="muted">${fmt(d.createdAt)}</span>
+    </div>
+    <div class="doc-preview" id="docPreview" contenteditable="true">${d.body}</div>
+    <div class="toolbar">
+      <button class="btn secondary" onclick="closeModal()">Close</button>
+      <button class="btn secondary" onclick="printDoc()">Print / Save PDF</button>
+      <button class="btn secondary" onclick="saveDocEdits('${eid}','${did}','Draft')">Save as Draft</button>
+      <button class="btn" onclick="saveDocEdits('${eid}','${did}','Final')">Save as Final</button>
+    </div>`);
+}
+function saveDocEdits(eid,did,status){
+  const e=byId(DB.entities,eid);
+  const d=byId(e.documents,did);
+  d.body=document.getElementById('docPreview').innerHTML;
+  d.status=status;
+  save();closeModal();render();
+}
+function printDoc(){
+  const html=document.getElementById('docPreview').innerHTML;
+  const w=window.open('','_blank','width=800,height=900');
+  w.document.write(`<!doctype html><html><head><title>Print</title><style>
+    body{font-family:Georgia,serif;font-size:12px;line-height:1.5;color:#111;max-width:720px;margin:40px auto;padding:0 30px}
+    h1{font-size:18px;text-align:center}h2{font-size:14px;margin:14px 0 6px}
+    .sig{margin-top:26px;border-top:1px solid #000;width:260px;padding-top:3px;font-size:11px;display:inline-block;margin-right:30px}
+    table{border-collapse:collapse}
+  </style></head><body>${html}</body></html>`);
+  w.document.close();setTimeout(()=>w.print(),200);
+}
+function deleteDoc(eid,did){
+  if(!confirm('Delete this document?'))return;
+  const e=byId(DB.entities,eid);
+  e.documents=e.documents.filter(d=>d.id!==did);save();render();
+}
+function attachDoc(eid,type){
+  const dt=DOC_TYPES.find(x=>x.key===type);
+  let memberPicker='';
+  const e=byId(DB.entities,eid);
+  if(dt.perMember){
+    memberPicker=`<div class="field"><label>Member</label><select id="aMember">${e.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></div>`;
+  }
+  openModal(`<button class="close" onclick="closeModal()">×</button>
+    <h2>Attach ${esc(dt.label)}</h2>
+    <p class="muted" style="font-size:12px">Record a document you've already received or filed (e.g. EIN letter, filed articles, signed W-9). Paste notes or a link below.</p>
+    ${memberPicker}
+    <div class="field"><label>Title</label><input id="aTitle" value="${esc(dt.label)}"></div>
+    <div class="field"><label>Reference / notes / link</label><textarea id="aBody" rows="6" placeholder="File location, URL, CP 575 EIN number, filing receipt, etc."></textarea></div>
+    <div class="field"><label>Status</label><select id="aStatus"><option>Draft</option><option selected>Final</option></select></div>
+    <div class="toolbar">
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="finishAttach('${eid}','${type}')">Save</button>
+    </div>`);
+}
+function finishAttach(eid,type){
+  const e=byId(DB.entities,eid);
+  const dt=DOC_TYPES.find(x=>x.key===type);
+  const mId=dt.perMember?document.getElementById('aMember').value:null;
+  e.documents.push({
+    id:uid(),type,
+    title:document.getElementById('aTitle').value,
+    body:'<p>'+esc(document.getElementById('aBody').value).replace(/\n/g,'<br>')+'</p>',
+    status:document.getElementById('aStatus').value,
+    memberId:mId,createdAt:new Date().toISOString()
+  });
+  save();closeModal();render();
+}
+
+/* ============================================================
+   BOOTSTRAP
+   ============================================================ */
+render();
+</script>
+</body>
+</html>
